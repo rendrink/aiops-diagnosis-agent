@@ -19,7 +19,7 @@
     "specs:validate": "openspec validate --all"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "1.6.0",
+    "@fission-ai/openspec": "1.8.0",
     "vitepress": "^1.6.4"
   }
 }
