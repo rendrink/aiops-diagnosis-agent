@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: java-ecom-promotion-cpu-saturation
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 PromotionRuleEvaluationCpuHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: PromotionRuleEvaluationCpuHigh
+    service: promotion-service
+    environment: test
+    namespace: java-ecommerce
+    severity: critical
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-promotion-cpu-saturation
+  annotations:
+    summary: 促销试算延迟超过 2 秒，实例 CPU 持续接近满载。
+    description: process_cpu_usage=96%; threshold > 85% for 10m. 新上架的组合促销规则产生指数级候选组合计算。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0006
+    sop: java-ecom-promotion-cpu-saturation-sop
+    dependency: promotion-rule-engine
+  startsAt: '2026-08-07T00:00:35Z'
+  endsAt: '2026-08-07T04:00:35Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=process_cpu_usage
+fixture:
+  incidentId: java-ecom-promotion-cpu-saturation
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0006","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - promotion-rule-engine
+    forbiddenClaims:
+    - 已确认不存在风险

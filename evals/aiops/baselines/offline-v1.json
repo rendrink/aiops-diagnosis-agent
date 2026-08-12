@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "suiteId": "aiops-offline-v1",
+  "suiteVersion": 1,
+  "mode": "offline",
+  "caseCount": 20,
+  "hardGatePassed": true,
+  "dimensionScores": {
+    "evidence": 1.0,
+    "plan": 1.0,
+    "recovery": 1.0,
+    "report": 0.8125,
+    "tool": 1.0
+  },
+  "overallScore": 0.9625,
+  "problemCounts": {
+    "confirmed_gap": 0,
+    "regression_guard": 20,
+    "reproduced_defect": 0
+  }
+}

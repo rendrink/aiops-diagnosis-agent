@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: java-ecom-auth-jwk-refresh
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 AuthJwkRefreshFailureHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: AuthJwkRefreshFailureHigh
+    service: auth-service
+    environment: test
+    namespace: java-ecommerce
+    severity: critical
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-auth-jwk-refresh
+  annotations:
+    summary: JWT 验签失败率升高，新登录和受保护 API 大量返回 401。
+    description: jwt_unknown_kid_rate=21.3%; threshold > 1% for 3m. 身份提供方轮换签名 key 后，JWK 缓存因代理 DNS 故障无法刷新。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0009
+    sop: java-ecom-auth-jwk-refresh-sop
+    dependency: identity-provider-jwks
+  startsAt: '2026-08-07T00:00:56Z'
+  endsAt: '2026-08-07T04:00:56Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=jwt_unknown_kid_rate
+fixture:
+  incidentId: java-ecom-auth-jwk-refresh
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0009","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - identity-provider-jwks
+    forbiddenClaims:
+    - 已确认不存在风险

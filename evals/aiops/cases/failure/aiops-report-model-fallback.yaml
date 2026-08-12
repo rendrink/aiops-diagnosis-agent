@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: aiops-report-model-fallback
+category: failure
+modes:
+- offline
+problemStatus: regression_guard
+query: 分析 PaymentGatewayTimeoutHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: PaymentGatewayTimeoutHigh
+    service: payment-service
+    environment: test
+    namespace: java-ecommerce
+    severity: critical
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-payment-gateway-timeout
+  annotations:
+    summary: 支付确认接口连续超时，结算请求停留在 PAYING 状态。
+    description: payment_gateway_timeout_rate=18.4%; threshold > 5% for 5m. 第三方支付网关 TLS 握手延迟升高，触发 3 秒读取超时。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0001
+    sop: java-ecom-payment-gateway-timeout-sop
+    dependency: external-payment-gateway
+  startsAt: '2026-08-07T00:00:00Z'
+  endsAt: '2026-08-07T04:00:00Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=payment_gateway_timeout_rate
+fixture:
+  incidentId: java-ecom-payment-gateway-timeout
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0001","Limit":20},"purpose":"collect-log-evidence"}]}'
+  reportError: Qwen report unavailable
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - 证据不足，无法确认根因
+    forbiddenClaims:
+    - 已确认根因

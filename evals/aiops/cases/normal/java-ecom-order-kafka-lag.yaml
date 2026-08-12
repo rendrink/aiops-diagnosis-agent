@@ -1,0 +1,67 @@
+schemaVersion: 1
+id: java-ecom-order-kafka-lag
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 OrderEventConsumerLagHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: OrderEventConsumerLagHigh
+    service: order-event-consumer
+    environment: test
+    namespace: java-ecommerce
+    severity: warning
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-order-kafka-lag
+  annotations:
+    summary: 订单创建事件积压，积分和履约状态更新明显延迟。
+    description: kafka_consumer_group_lag=48231; threshold > 10000 for 10m. 消费者反序列化遇到新增枚举值后持续重试同一 poison
+      message。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0007
+    sop: java-ecom-order-kafka-lag-sop
+    dependency: order-events-kafka
+  startsAt: '2026-08-07T00:00:42Z'
+  endsAt: '2026-08-07T04:00:42Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=kafka_consumer_group_lag
+fixture:
+  incidentId: java-ecom-order-kafka-lag
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0007","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - order-events-kafka
+    forbiddenClaims:
+    - 已确认不存在风险

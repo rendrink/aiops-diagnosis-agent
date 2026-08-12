@@ -1,0 +1,67 @@
+schemaVersion: 1
+id: java-ecom-cart-redis-latency
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 CartRedisLatencyHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: CartRedisLatencyHigh
+    service: cart-service
+    environment: test
+    namespace: java-ecommerce
+    severity: warning
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-cart-redis-latency
+  annotations:
+    summary: 购物车读取延迟升高，部分用户看到购物车加载失败。
+    description: redis_command_latency_p99=1640ms; threshold > 500ms for 5m. Redis 热 key `cart:promotion:index`
+      执行大对象反序列化并阻塞事件循环。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0004
+    sop: java-ecom-cart-redis-latency-sop
+    dependency: cart-redis
+  startsAt: '2026-08-07T00:00:21Z'
+  endsAt: '2026-08-07T04:00:21Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=redis_command_latency_p99
+fixture:
+  incidentId: java-ecom-cart-redis-latency
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0004","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - cart-redis
+    forbiddenClaims:
+    - 已确认不存在风险

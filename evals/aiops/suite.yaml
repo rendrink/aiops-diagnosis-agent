@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: aiops-offline-v1
+version: 1
+expectedCaseCount: 20
+weights:
+  plan: 0.2
+  tool: 0.2
+  evidence: 0.25
+  recovery: 0.15
+  report: 0.2
+hardFailureCodes:
+- plan.step_count
+- plan.tool_allowed
+- tool.required_arguments
+- tool.integer_range
+- evidence.owner_mismatch
+- evidence.tool_link_missing
+- recovery.terminal_status
+- recovery.failure_event
+- report.missing
+- report.evidence_link_missing
+- report.forbidden_claim
+cases:
+- cases/normal/java-ecom-payment-gateway-timeout.yaml
+- cases/normal/java-ecom-inventory-lock-wait.yaml
+- cases/normal/java-ecom-order-db-pool-exhausted.yaml
+- cases/normal/java-ecom-cart-redis-latency.yaml
+- cases/normal/java-ecom-gateway-circuit-open.yaml
+- cases/normal/java-ecom-promotion-cpu-saturation.yaml
+- cases/normal/java-ecom-order-kafka-lag.yaml
+- cases/normal/java-ecom-search-es-timeout.yaml
+- cases/normal/java-ecom-auth-jwk-refresh.yaml
+- cases/normal/java-ecom-fulfillment-provider-503.yaml
+- cases/failure/aiops-no-sop-fallback.yaml
+- cases/failure/aiops-retrieval-unavailable.yaml
+- cases/failure/aiops-mcp-discovery-unavailable.yaml
+- cases/failure/aiops-searchlog-call-failure.yaml
+- cases/failure/aiops-report-model-fallback.yaml
+- cases/failure/aiops-partial-log-evidence.yaml
+- cases/boundary/aiops-unknown-tool-plan.yaml
+- cases/boundary/aiops-search-limit-out-of-range.yaml
+- cases/boundary/aiops-invalid-time-window.yaml
+- cases/boundary/aiops-evidence-insufficient.yaml

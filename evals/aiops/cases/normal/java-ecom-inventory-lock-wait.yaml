@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: java-ecom-inventory-lock-wait
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 InventoryReservationLockWaitHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: InventoryReservationLockWaitHigh
+    service: inventory-service
+    environment: test
+    namespace: java-ecommerce
+    severity: critical
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-inventory-lock-wait
+  annotations:
+    summary: 热门 SKU 库存预占超时，下单接口返回库存繁忙。
+    description: inventory_lock_wait_seconds_p95=8.7s; threshold > 2s for 5m. 批量补库存事务持锁时间过长，与预占库存更新发生行锁竞争。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0002
+    sop: java-ecom-inventory-lock-wait-sop
+    dependency: inventory-mysql
+  startsAt: '2026-08-07T00:00:07Z'
+  endsAt: '2026-08-07T04:00:07Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=inventory_lock_wait_seconds_p95
+fixture:
+  incidentId: java-ecom-inventory-lock-wait
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0002","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - inventory-mysql
+    forbiddenClaims:
+    - 已确认不存在风险

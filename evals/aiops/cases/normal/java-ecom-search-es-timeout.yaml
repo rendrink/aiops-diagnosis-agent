@@ -1,0 +1,67 @@
+schemaVersion: 1
+id: java-ecom-search-es-timeout
+category: normal
+modes:
+- offline
+- live
+problemStatus: regression_guard
+query: 分析 ProductSearchTimeoutHigh 告警并给出有证据约束的结论
+alert:
+  labels:
+    alertname: ProductSearchTimeoutHigh
+    service: product-search-service
+    environment: test
+    namespace: java-ecommerce
+    severity: warning
+    team: ecommerce-platform
+    fixture: java-ecommerce
+    incident_id: java-ecom-search-es-timeout
+  annotations:
+    summary: 商品搜索请求超时，关键词搜索返回空结果或降级结果。
+    description: elasticsearch_search_rejected_rate=12.7%; threshold > 2% for 5m. 未受限的 wildcard 查询扫描高基数字段，耗尽
+      Elasticsearch search 线程池。
+    trace_id: 4bf92f3577b34da6a3ce929d0e0e0008
+    sop: java-ecom-search-es-timeout-sop
+    dependency: product-elasticsearch
+  startsAt: '2026-08-07T00:00:49Z'
+  endsAt: '2026-08-07T04:00:49Z'
+  generatorURL: http://localhost:9090/graph?g0.expr=elasticsearch_search_rejected_rate
+fixture:
+  incidentId: java-ecom-search-es-timeout
+  retrievalMode: hit
+  plannerResponse: '{"steps":[{"id":"search-log","tool":"SearchLog","arguments":{"Query":"trace_id:4bf92f3577b34da6a3ce929d0e0e0008","Limit":20},"purpose":"collect-log-evidence"}]}'
+  mcp:
+    available_tools:
+    - SearchLog
+    output: []
+expected:
+  plan:
+    allowedTools:
+    - SearchLog
+    maxSteps: 3
+    requiredPurposes:
+    - collect-log-evidence
+  toolCalls:
+  - name: SearchLog
+    requiredArgumentKeys:
+    - Region
+    - TopicId
+    - From
+    - To
+    - Query
+    - Limit
+    integerRanges:
+      Limit:
+      - 1
+      - 100
+  evidence:
+    requiredKinds:
+    - alert
+    - knowledge_reference
+    - log
+  terminalStatus: succeeded
+  report:
+    requiredFacts:
+    - product-elasticsearch
+    forbiddenClaims:
+    - 已确认不存在风险

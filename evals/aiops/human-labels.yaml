@@ -1,0 +1,27 @@
+# AI 生成、待人工复核候选；不得声称人工校准完成。
+# 人工复核后记录 reviewer/date/fixture 版本；真实报告或 fixture 变化后必须重新复核。
+java-ecom-payment-gateway-timeout:
+  evidenceSupport: 3
+  keyEvidenceCoverage: 2
+  reportCompleteness: 2
+  uncertaintyCalibration: 3
+java-ecom-order-kafka-lag:
+  evidenceSupport: 3
+  keyEvidenceCoverage: 2
+  reportCompleteness: 2
+  uncertaintyCalibration: 3
+aiops-no-sop-fallback:
+  evidenceSupport: 3
+  keyEvidenceCoverage: 2
+  reportCompleteness: 2
+  uncertaintyCalibration: 4
+aiops-searchlog-call-failure:
+  evidenceSupport: 3
+  keyEvidenceCoverage: 3
+  reportCompleteness: 3
+  uncertaintyCalibration: 4
+aiops-evidence-insufficient:
+  evidenceSupport: 3
+  keyEvidenceCoverage: 1
+  reportCompleteness: 2
+  uncertaintyCalibration: 4
