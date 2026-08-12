@@ -326,6 +326,11 @@ async def test_diagnostic_runs_sop_first_persists_evidence_and_audits(
     ]
     assert [audit.tool_name for audit in audits] == ["knowledge_retrieval", "SearchLog"]
     assert [step.phase for step in steps] == ["planner", "executor", "replanner", "report"]
+    planner_plan = cast(list[dict[str, object]], steps[0].payload["plan"])
+    assert planner_plan[0]["purposeCode"] == "collect-log-evidence"
+    assert planner_plan[0]["purpose"] == (
+        "Gather real CLS evidence relevant to: Investigate worker CPU alarm"
+    )
     assert {item.kind for item in evidence} == {"alert", "knowledge_reference", "log"}
     assert all(link.report_id == reports[0].id for link in report_links)
     assert {link.evidence_id for link in report_links} == {item.id for item in evidence}

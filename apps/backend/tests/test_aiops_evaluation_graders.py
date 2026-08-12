@@ -382,6 +382,29 @@ def test_soft_quality_checks_report_deterministic_failures(
     assert check.hard is False
 
 
+def test_plan_purpose_check_uses_structured_code_not_display_text() -> None:
+    case = make_normal_case()
+    plan_expectation = case.expected.plan.model_copy(
+        update={"required_purposes": ("collect-log-evidence",)}
+    )
+    case = case.model_copy(
+        update={"expected": case.expected.model_copy(update={"plan": plan_expectation})}
+    )
+    trace_payload = make_success_trace(case).model_dump(by_alias=True)
+    trace_payload["plan"][0]["purpose"] = (
+        "Query the exact incident trace and explain the observed timeout."
+    )
+    trace_payload["plan"][0]["purposeCode"] = "collect-log-evidence"
+    trace = AiopsEvalTrace.model_validate(trace_payload)
+
+    evaluation = evaluate_case(case, trace, weights=WEIGHTS, hard_codes=set())
+
+    purpose_check = next(
+        check for check in evaluation.checks if check.code == "plan.required_purpose"
+    )
+    assert purpose_check.passed is True
+
+
 def test_evaluate_case_emits_only_the_fixed_check_codes() -> None:
     case = make_normal_case()
     success = evaluate_case(

@@ -115,6 +115,7 @@ class EvalPlanStep(StrictModel):
     tool: str
     arguments: dict[str, object]
     purpose: str
+    purpose_code: str | None = Field(default=None, alias="purposeCode")
 
 
 class EvalToolCall(StrictModel):

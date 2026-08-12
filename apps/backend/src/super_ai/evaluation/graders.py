@@ -45,7 +45,7 @@ def _grade_plan(
     hard_codes: set[str],
 ) -> tuple[CheckResult, ...]:
     expectation = case.expected.plan
-    purposes = {step.purpose for step in trace.plan}
+    purposes = {step.purpose_code or step.purpose for step in trace.plan}
     step_count_passed = len(trace.plan) <= expectation.max_steps
     tools_passed = all(step.tool in expectation.allowed_tools for step in trace.plan)
     purposes_passed = not tools_passed or all(

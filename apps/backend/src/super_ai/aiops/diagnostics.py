@@ -728,6 +728,7 @@ class AiopsDiagnosticService:
                 "Query": "*",
                 "Limit": 20,
             },
+            "purposeCode": "collect-log-evidence",
             "purpose": f"Gather real CLS evidence relevant to: {query}",
         }
 
@@ -743,6 +744,7 @@ class AiopsDiagnosticService:
             "id": str(step.get("id") or generic_step["id"]),
             "tool": "SearchLog",
             "arguments": arguments,
+            "purposeCode": generic_step["purposeCode"],
             "purpose": str(step.get("purpose") or generic_step["purpose"]),
         }
 
